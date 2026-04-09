@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EduReach Admin — FAQ Management Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0d1117;--bg-card:#161b22;--bg-hover:#1c2230;--bg-input:#0d1117;
+    --border:#21262d;--border-light:#30363d;
+    --accent:#2da44e;--accent-hover:#3fb462;--accent-glow:rgba(45,164,78,0.15);
+    --blue:#388bfd;--blue-bg:rgba(56,139,253,0.1);
+    --orange:#d29922;--orange-bg:rgba(210,153,34,0.1);
+    --red:#f85149;--red-bg:rgba(248,81,73,0.1);
+    --purple:#bc8cff;--purple-bg:rgba(188,140,255,0.1);
+    --text-primary:#e6edf3;--text-secondary:#8b949e;--text-muted:#484f58;
+    --sidebar-w:260px;--radius:8px;--radius-sm:6px;
+    --mono:'JetBrains Mono',monospace;
+  }
+  body { font-family:'Sora',sans-serif; background:var(--bg); color:var(--text-primary); min-height:100vh; display:flex; font-size:14px; }
+
+  /* LOGIN SCREEN */
+  .login-overlay { position:fixed; inset:0; background:var(--bg); z-index:999; display:flex; align-items:center; justify-content:center; }
+  .login-box { background:var(--bg-card); border:1px solid var(--border-light); border-radius:12px; padding:36px 40px; width:380px; max-width:95vw; }
+  .login-logo { display:flex; align-items:center; gap:10px; margin-bottom:28px; }
+  .login-logo-mark { width:36px; height:36px; background:var(--accent); border-radius:8px; display:flex; align-items:center; justify-content:center; }
+  .login-logo strong { font-size:16px; font-weight:600; }
+  .login-logo span { display:block; font-size:11px; color:var(--text-secondary); }
+  .login-title { font-size:20px; font-weight:600; margin-bottom:6px; }
+  .login-sub { font-size:13px; color:var(--text-secondary); margin-bottom:24px; }
+  .login-field { margin-bottom:14px; }
+  .login-field label { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin-bottom:7px; }
+  .login-input { width:100%; padding:10px 12px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-primary); font-family:'Sora',sans-serif; font-size:13px; outline:none; transition:border-color 0.15s; }
+  .login-input:focus { border-color:var(--accent); }
+  .login-btn { width:100%; padding:11px; background:var(--accent); color:#fff; border:none; border-radius:var(--radius-sm); font-family:'Sora',sans-serif; font-size:14px; font-weight:500; cursor:pointer; margin-top:6px; transition:background 0.15s; }
+  .login-btn:hover { background:var(--accent-hover); }
+  .login-btn:disabled { opacity:0.6; cursor:not-allowed; }
+  .login-error { background:var(--red-bg); border:1px solid var(--red); color:var(--red); padding:9px 12px; border-radius:var(--radius-sm); font-size:12px; margin-top:12px; display:none; }
+  .login-error.show { display:block; }
+
+  /* SIDEBAR */
+  .sidebar { width:var(--sidebar-w); background:var(--bg-card); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:100; overflow-y:auto; }
+  .sidebar-logo { padding:20px 20px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; }
+  .logo-mark { width:32px; height:32px; background:var(--accent); border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .logo-mark svg { width:16px; height:16px; }
+  .logo-info strong { display:block; font-size:13px; font-weight:600; }
+  .logo-info span { font-size:11px; color:var(--text-secondary); }
+  .nav-section { padding:16px 12px 8px; }
+  .nav-section-label { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); padding:0 8px; margin-bottom:6px; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:var(--radius-sm); cursor:pointer; color:var(--text-secondary); font-size:13px; transition:all 0.15s; border:none; background:none; width:100%; text-align:left; }
+  .nav-item svg { width:15px; height:15px; flex-shrink:0; }
+  .nav-item:hover { background:var(--bg-hover); color:var(--text-primary); }
+  .nav-item.active { background:rgba(45,164,78,0.1); color:var(--accent); }
+  .nav-badge { margin-left:auto; background:var(--red); color:white; font-size:10px; font-weight:600; padding:2px 7px; border-radius:10px; font-family:var(--mono); }
+  .sidebar-footer { margin-top:auto; padding:16px; border-top:1px solid var(--border); }
+  .admin-chip { display:flex; align-items:center; gap:10px; }
+  .admin-avatar { width:30px; height:30px; background:var(--blue-bg); border:1px solid var(--blue); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:var(--blue); flex-shrink:0; }
+  .admin-info strong { display:block; font-size:12px; font-weight:500; }
+  .admin-info span { font-size:11px; color:var(--text-secondary); }
+  .logout-btn { margin-left:auto; background:none; border:none; color:var(--text-muted); cursor:pointer; padding:4px; border-radius:4px; }
+  .logout-btn:hover { color:var(--red); }
+
+  /* MAIN */
+  .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+  .topbar { background:var(--bg-card); border-bottom:1px solid var(--border); padding:14px 28px; display:flex; align-items:center; justify-content:space-between; gap:16px; position:sticky; top:0; z-index:50; }
+  .topbar-left h1 { font-size:16px; font-weight:600; }
+  .topbar-left p { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+  .topbar-right { display:flex; align-items:center; gap:10px; }
+  .topbar-search { display:flex; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:7px 12px; width:220px; transition:border-color 0.15s; }
+  .topbar-search:focus-within { border-color:var(--accent); }
+  .topbar-search svg { width:14px; height:14px; color:var(--text-muted); flex-shrink:0; }
+  .topbar-search input { background:none; border:none; outline:none; color:var(--text-primary); font-family:'Sora',sans-serif; font-size:13px; width:100%; }
+  .topbar-search input::placeholder { color:var(--text-muted); }
+
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:var(--radius-sm); font-family:'Sora',sans-serif; font-size:13px; font-weight:500; cursor:pointer; border:none; transition:all 0.15s; }
+  .btn svg { width:14px; height:14px; }
+  .btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .btn-accent { background:var(--accent); color:#fff; }
+  .btn-accent:hover:not(:disabled) { background:var(--accent-hover); }
+  .btn-ghost { background:transparent; color:var(--text-secondary); border:1px solid var(--border); }
+  .btn-ghost:hover:not(:disabled) { border-color:var(--border-light); color:var(--text-primary); background:var(--bg-hover); }
+  .btn-danger { background:transparent; color:var(--red); border:1px solid var(--red-bg); }
+  .btn-danger:hover:not(:disabled) { background:var(--red-bg); }
+
+  .content { padding:24px 28px; flex:1; }
+
+  /* STATS */
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+  .stat-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; }
+  .stat-top { display:flex; align-items:center; justify-content:space-between; }
+  .stat-label { font-size:11px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px; }
+  .stat-icon { width:28px; height:28px; border-radius:6px; display:flex; align-items:center; justify-content:center; }
+  .stat-icon svg { width:13px; height:13px; }
+  .stat-value { font-size:26px; font-weight:600; margin-top:6px; font-family:var(--mono); }
+  .stat-sub { font-size:11px; color:var(--text-muted); margin-top:3px; }
+  .stat-sub .up { color:var(--accent); }
+  .stat-sub .warn { color:var(--orange); }
+
+  /* PANELS */
+  .panels { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
+  .panel { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .panel-header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--border); }
+  .panel-title { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; }
+  .dot { width:7px; height:7px; border-radius:50%; display:inline-block; }
+  .dot.green { background:var(--accent); }
+  .dot.orange { background:var(--orange); }
+
+  /* TABLE */
+  .faq-table { width:100%; border-collapse:collapse; }
+  .faq-table th { padding:10px 18px; text-align:left; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:var(--text-muted); border-bottom:1px solid var(--border); background:rgba(0,0,0,0.2); }
+  .faq-table td { padding:10px 18px; font-size:12px; color:var(--text-secondary); border-bottom:1px solid var(--border); vertical-align:middle; }
+  .faq-table tr:last-child td { border-bottom:none; }
+  .faq-table tr:hover td { background:rgba(255,255,255,0.02); }
+  .faq-table td:first-child { color:var(--text-primary); }
+  .category-tag { display:inline-flex; align-items:center; padding:3px 9px; border-radius:12px; font-size:11px; font-weight:500; }
+  .tag-green { background:rgba(45,164,78,0.12); color:var(--accent); }
+  .tag-blue { background:var(--blue-bg); color:var(--blue); }
+  .tag-orange { background:var(--orange-bg); color:var(--orange); }
+  .tag-purple { background:var(--purple-bg); color:var(--purple); }
+  .tag-red { background:var(--red-bg); color:var(--red); }
+  .row-actions { display:flex; gap:6px; }
+  .icon-btn { width:26px; height:26px; border-radius:5px; border:1px solid var(--border); background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-muted); transition:all 0.15s; }
+  .icon-btn svg { width:12px; height:12px; }
+  .icon-btn:hover { border-color:var(--border-light); color:var(--text-primary); }
+  .icon-btn.del:hover { border-color:var(--red); color:var(--red); background:var(--red-bg); }
+  .icon-btn.edit:hover { border-color:var(--blue); color:var(--blue); background:var(--blue-bg); }
+  .status-badge { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:500; }
+
+  /* PENDING QUERIES */
+  .query-item { display:flex; gap:12px; padding:12px 18px; border-bottom:1px solid var(--border); transition:background 0.1s; }
+  .query-item:last-child { border-bottom:none; }
+  .query-item:hover { background:rgba(255,255,255,0.02); }
+  .query-avatar { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; flex-shrink:0; margin-top:1px; }
+  .query-body { flex:1; min-width:0; }
+  .query-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:3px; }
+  .query-name { font-size:12px; font-weight:600; color:var(--text-primary); }
+  .query-time { font-size:10px; color:var(--text-muted); font-family:var(--mono); }
+  .query-text { font-size:12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .query-meta { display:flex; align-items:center; gap:6px; margin-top:5px; }
+  .priority-dot { width:5px; height:5px; border-radius:50%; }
+  .priority-dot.high { background:var(--red); }
+  .priority-dot.medium { background:var(--orange); }
+  .priority-dot.low { background:var(--accent); }
+
+  /* PENDING DETAIL */
+  .query-detail-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:18px 22px; margin-bottom:16px; }
+  .query-detail-top { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+  .query-detail-info { flex:1; }
+  .query-detail-name { font-size:14px; font-weight:600; margin-bottom:4px; }
+  .query-detail-meta { font-size:12px; color:var(--text-muted); display:flex; gap:12px; flex-wrap:wrap; }
+  .query-detail-q { background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 14px; font-size:13px; color:var(--text-primary); margin-bottom:14px; line-height:1.6; font-style:italic; }
+  .query-detail-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+  /* MODAL */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:200; align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--bg-card); border:1px solid var(--border-light); border-radius:12px; width:520px; max-width:95vw; max-height:90vh; overflow-y:auto; animation:modalIn 0.2s ease; }
+  @keyframes modalIn { from { opacity:0; transform:scale(0.97) translateY(-8px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  .modal-header { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--border); }
+  .modal-header h3 { font-size:15px; font-weight:600; }
+  .modal-close { width:28px; height:28px; border-radius:6px; border:1px solid var(--border); background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-secondary); transition:all 0.15s; }
+  .modal-close:hover { border-color:var(--red); color:var(--red); background:var(--red-bg); }
+  .modal-body { padding:22px; }
+  .modal-footer { padding:14px 22px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+
+  /* FORM */
+  .form-group { margin-bottom:16px; }
+  .form-group label { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin-bottom:7px; }
+  .form-control { width:100%; padding:9px 12px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-primary); font-family:'Sora',sans-serif; font-size:13px; outline:none; transition:border-color 0.15s; appearance:none; }
+  .form-control:focus { border-color:var(--accent); }
+  textarea.form-control { resize:vertical; min-height:90px; line-height:1.6; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .form-hint { font-size:11px; color:var(--text-muted); margin-top:5px; }
+  .form-error { font-size:11px; color:var(--red); margin-top:5px; display:none; }
+  .form-error.show { display:block; }
+
+  /* TABS */
+  .tabs { display:flex; border-bottom:1px solid var(--border); margin-bottom:20px; gap:4px; padding:0 2px; }
+  .tab { padding:10px 16px; font-size:13px; font-weight:500; color:var(--text-secondary); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; transition:all 0.15s; display:flex; align-items:center; gap:6px; }
+  .tab:hover { color:var(--text-primary); }
+  .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .tab-badge { background:var(--red-bg); color:var(--red); font-size:10px; font-weight:600; padding:1px 7px; border-radius:10px; font-family:var(--mono); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+
+  /* ANALYTICS BAR */
+  .bar-wrap { display:flex; flex-direction:column; gap:10px; }
+  .bar-row .bar-label { display:flex; justify-content:space-between; margin-bottom:4px; font-size:12px; }
+  .bar-label span:first-child { color:var(--text-secondary); }
+  .bar-label span:last-child { font-family:var(--mono); color:var(--text-primary); }
+  .bar-track { height:6px; background:rgba(255,255,255,0.06); border-radius:3px; }
+  .bar-fill { height:100%; border-radius:3px; transition:width 0.6s ease; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align:center; padding:48px 24px; color:var(--text-muted); font-size:13px; }
+  .empty-state svg { width:40px; height:40px; margin:0 auto 12px; opacity:0.3; }
+
+  /* LOADING */
+  .loading-row td { color:var(--text-muted); font-style:italic; padding:20px 18px !important; }
+
+  /* TOAST */
+  .toast-admin { position:fixed; bottom:24px; right:24px; background:var(--bg-card); border:1px solid var(--accent); color:var(--text-primary); padding:12px 18px; border-radius:var(--radius); font-size:13px; display:none; align-items:center; gap:10px; z-index:999; animation:slideInToast 0.25s ease; }
+  @keyframes slideInToast { from { transform:translateY(12px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+  .toast-admin.show { display:flex; }
+  .toast-admin.error { border-color:var(--red); }
+  .toast-admin.error svg { color:var(--red); }
+
+  @media (max-width:900px) { .sidebar{display:none;} .main{margin-left:0;} .stats-grid{grid-template-columns:repeat(2,1fr);} .panels{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN OVERLAY ══ -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-mark">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <strong>EduReach</strong>
+        <span>Admin Portal</span>
+      </div>
+    </div>
+    <div class="login-title">Sign in</div>
+    <div class="login-sub">Access the FAQ Management System</div>
+    <div class="login-field">
+      <label>Email Address</label>
+      <input class="login-input" type="email" id="login-email" placeholder="admin@edureachinstitute.com" value="admin@edureachinstitute.com" />
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input class="login-input" type="password" id="login-password" placeholder="••••••••" value="Admin@1234" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <button class="login-btn" id="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="login-error" id="login-error">Invalid email or password. Please try again.</div>
+  </div>
+</div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="white"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div class="logo-info">
+      <strong>EduReach</strong>
+      <span>Admin Panel v2.1</span>
+    </div>
+  </div>
+  <nav class="nav-section">
+    <div class="nav-section-label">Main</div>
+    <button class="nav-item active" onclick="switchSection('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" onclick="switchSection('categories',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      Categories
+    </button>
+    <button class="nav-item" onclick="switchSection('questions',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Questions &amp; Answers
+    </button>
+    <button class="nav-item" onclick="switchSection('pending',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Pending Queries
+      <span class="nav-badge" id="pending-badge">—</span>
+    </button>
+  </nav>
+  <nav class="nav-section">
+    <div class="nav-section-label">Reports</div>
+    <button class="nav-item" onclick="switchSection('analytics',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Analytics
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-chip">
+      <div class="admin-avatar" id="admin-initials">AD</div>
+      <div class="admin-info">
+        <strong id="admin-name-display">Admin</strong>
+        <span id="admin-role-display">Loading…</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()" title="Logout">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN CONTENT ══ -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 id="page-title">Dashboard</h1>
+      <p id="page-sub">Overview of your FAQ knowledge base</p>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search questions…" id="search-input" oninput="filterQATable()" />
+      </div>
+      <button class="btn btn-accent" onclick="openAddModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Q&amp;A
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="tab-content active" id="tab-dashboard">
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card"><div class="stat-top"><span class="stat-label">Total Categories</span><div class="stat-icon" style="background:var(--blue-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div></div><div class="stat-value" id="s-cats">—</div><div class="stat-sub">active categories</div></div>
+        <div class="stat-card"><div class="stat-top"><span class="stat-label">Total Q&amp;A Pairs</span><div class="stat-icon" style="background:var(--accent-glow);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div></div><div class="stat-value" id="s-qa">—</div><div class="stat-sub">live Q&amp;A pairs</div></div>
+        <div class="stat-card"><div class="stat-top"><span class="stat-label">Pending Queries</span><div class="stat-icon" style="background:var(--orange-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div></div><div class="stat-value" id="s-pending">—</div><div class="stat-sub warn" id="s-pending-sub">Needs review</div></div>
+        <div class="stat-card"><div class="stat-top"><span class="stat-label">Queries Today</span><div class="stat-icon" style="background:var(--purple-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div></div><div class="stat-value" id="s-today">—</div><div class="stat-sub" id="s-today-sub">vs yesterday</div></div>
+      </div>
+      <div class="panels">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title"><span class="dot green"></span>Categories Overview</div><button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="switchSection('categories',null)">View All →</button></div>
+          <table class="faq-table"><thead><tr><th>Category</th><th>Q&amp;As</th><th>Status</th></tr></thead><tbody id="dash-cats"></tbody></table>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title"><span class="dot orange"></span>Pending "Other" Queries</div><button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="switchSection('pending',null)">Review All →</button></div>
+          <div id="dash-pending"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTIONS & ANSWERS -->
+    <div class="tab-content" id="tab-questions">
+      <div class="panel">
+        <table class="faq-table" id="qa-table">
+          <thead><tr><th>#</th><th>Question</th><th>Category</th><th>Status</th><th>Views</th><th>Updated</th><th>Actions</th></tr></thead>
+          <tbody id="qa-tbody"><tr class="loading-row"><td colspan="7">Loading Q&amp;A pairs…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PENDING QUERIES -->
+    <div class="tab-content" id="tab-pending">
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Unmatched queries submitted via the "Other" option. Review and optionally convert into new Q&amp;A pairs.</p>
+      <div id="pending-list"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Loading pending queries…</div></div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="tab-content" id="tab-categories">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+        <button class="btn btn-accent" onclick="openAddCatModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Category
+        </button>
+      </div>
+      <div class="panel">
+        <table class="faq-table"><thead><tr><th>#</th><th>Category Name</th><th>Q&amp;As</th><th>Status</th><th>Sort</th><th>Actions</th></tr></thead>
+        <tbody id="cats-tbody"><tr class="loading-row"><td colspan="6">Loading categories…</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="tab-content" id="tab-analytics">
+      <div class="stats-grid" style="margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-top"><span class="stat-label">Total (Month)</span><div class="stat-icon" style="background:var(--blue-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" width="13" height="13"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div></div><div class="stat-value" id="an-month">—</div><div class="stat-sub">total views</div></div>
+        <div class="stat-card"><div class="stat-top"><span class="stat-label">Pending Total</span><div class="stat-icon" style="background:var(--orange-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg></div></div><div class="stat-value" id="an-pending">—</div><div class="stat-sub">submitted queries</div></div>
+        <div class="stat-card"><div class="stat-top"><span class="stat-label">Converted</span><div class="stat-icon" style="background:var(--accent-glow);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg></div></div><div class="stat-value" id="an-converted">—</div><div class="stat-sub">to Q&amp;A pairs</div></div>
+        <div class="stat-card"><div class="stat-top"><span class="stat-label">Top Questions</span><div class="stat-icon" style="background:var(--purple-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" width="13" height="13"><polyline points="18 20V10"/><polyline points="12 20V4"/><polyline points="6 20v-6"/></svg></div></div><div class="stat-value" id="an-topq">—</div><div class="stat-sub">most viewed</div></div>
+      </div>
+      <div class="panel" style="padding:24px;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;"><span class="dot" style="background:var(--blue);"></span>Most Queried Categories (30 days)</div>
+        <div class="bar-wrap" id="analytics-bars"><div style="color:var(--text-muted);font-size:13px;">Loading analytics…</div></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ADD / EDIT Q&A MODAL -->
+<div class="modal-overlay" id="qa-modal" onclick="closeModalOutside(event,'qa-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="qa-modal-title">Add New Q&amp;A Pair</h3>
+      <button class="modal-close" onclick="closeModal('qa-modal')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="qa-edit-id" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category *</label>
+          <select class="form-control" id="qa-category">
+            <option value="">Select category</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-control" id="qa-status">
+            <option value="live">Live (Visible to users)</option>
+            <option value="draft">Draft (Hidden)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Question *</label>
+        <input type="text" class="form-control" id="qa-question" placeholder="e.g. What is the admission process?" />
+      </div>
+      <div class="form-group">
+        <label>Answer *</label>
+        <textarea class="form-control" id="qa-answer" style="min-height:120px;" placeholder="Provide a complete, accurate answer…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Tags (optional)</label>
+        <input type="text" class="form-control" id="qa-tags" placeholder="e.g. fee, discount, scholarship" />
+        <div class="form-hint">Comma separated. Helps in future search functionality.</div>
+      </div>
+      <div class="form-error" id="qa-modal-error">Please fill all required fields.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('qa-modal')">Cancel</button>
+      <button class="btn btn-ghost" onclick="saveQA('draft')">Save as Draft</button>
+      <button class="btn btn-accent" onclick="saveQA('live')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Publish Q&amp;A
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CATEGORY MODAL -->
+<div class="modal-overlay" id="cat-modal" onclick="closeModalOutside(event,'cat-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add New Category</h3>
+      <button class="modal-close" onclick="closeModal('cat-modal')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category Name *</label>
+          <input type="text" class="form-control" id="cat-name" placeholder="e.g. Hostel & Accommodation" />
+        </div>
+        <div class="form-group">
+          <label>Slug *</label>
+          <input type="text" class="form-control" id="cat-slug" placeholder="e.g. hostel" />
+          <div class="form-hint">Lowercase, no spaces (use hyphens)</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Icon (Emoji)</label>
+          <input type="text" class="form-control" id="cat-icon" placeholder="🏠" maxlength="4" />
+        </div>
+        <div class="form-group">
+          <label>Sort Order</label>
+          <input type="number" class="form-control" id="cat-order" value="0" min="0" />
+        </div>
+      </div>
+      <div class="form-error" id="cat-modal-error"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('cat-modal')">Cancel</button>
+      <button class="btn btn-accent" onclick="saveCategory()">Create Category</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-admin" id="admin-toast">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="admin-toast-msg">Done!</span>
+</div>
+
+<script>
+// ──────────────────────────────────────────────────────────
+//  CONFIG
+// ──────────────────────────────────────────────────────────
+const API = 'http://localhost:5000/api';
+let authToken = localStorage.getItem('edureach_token') || '';
+let currentSection = 'dashboard';
+
+// ──────────────────────────────────────────────────────────
+//  INIT
+// ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  if (authToken) verifyAndLoad();
+});
+
+async function verifyAndLoad() {
+  try {
+    const res  = await apiGet('/auth/me');
+    const data = await res.json();
+    if (!res.ok) throw new Error();
+    onLoginSuccess(data);
+  } catch {
+    authToken = '';
+    localStorage.removeItem('edureach_token');
+    document.getElementById('login-overlay').style.display = 'flex';
+  }
+}
+
+// ──────────────────────────────────────────────────────────
+//  AUTH
+// ──────────────────────────────────────────────────────────
+async function dLogin() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const btn      = document.getElementById('login-btn');
+  const err      = document.getElementById('login-error');
+  err.classList.remove('show');
+  btn.disabled     = true;
+  btn.textContent  = 'Signing in…';
+
+  try {
+    const res  = await fetch(`${API}/auth/login`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    authToken = data.token;
+    localStorage.setItem('edureach_token', authToken);
+    onLoginSuccess(data.admin);
+  } catch (e) {
+    err.textContent = e.message;
+    err.classList.add('show');
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = 'Sign In';
+  }
+}
+
+async function doLogin() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const btn      = document.getElementById('login-btn');
+  const err      = document.getElementById('login-error');
+
+  err.classList.remove('show');
+  btn.disabled = true;
+  btn.textContent = 'Signing in…';
+
+  // 👉 FAKE LOGIN (no backend)
+  setTimeout(() => {
+    if (email === "admin@edureachinstitute.com" && password === "Admin@1234") {
+      
+      // Hide login screen
+      document.getElementById("login-overlay").style.display = "none";
+
+      // Reset button
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+
+    } else {
+      err.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+    }
+  }, 500); // small delay for realistic feel
+}
+
+function onLoginSuccess(admin) {
+  document.getElementById('login-overlay').style.display = 'none';
+  document.getElementById('admin-name-display').textContent = admin.name;
+  document.getElementById('admin-role-display').textContent = admin.role === 'super' ? 'Super Admin' : 'Admin';
+  document.getElementById('admin-initials').textContent = admin.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  loadDashboard();
+  loadQATable();
+  loadCategoriesTable();
+  loadPendingList();
+  loadAnalytics();
+  loadCategoryOptions();
+}
+
+async function doLogout() {
+  try { await apiPost('/auth/logout', {}); } catch {}
+  authToken = '';
+  localStorage.removeItem('edureach_token');
+  location.reload();
+}
+
+// ──────────────────────────────────────────────────────────
+//  API HELPERS
+// ──────────────────────────────────────────────────────────
+function apiGet(path) {
+  return fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${authToken}` } });
+}
+function apiPost(path, body) {
+  return fetch(`${API}${path}`, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${authToken}` }, body: JSON.stringify(body) });
+}
+function apiPut(path, body) {
+  return fetch(`${API}${path}`, { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${authToken}` }, body: JSON.stringify(body) });
+}
+function apiPatch(path, body) {
+  return fetch(`${API}${path}`, { method:'PATCH', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${authToken}` }, body: JSON.stringify(body) });
+}
+function apiDelete(path) {
+  return fetch(`${API}${path}`, { method:'DELETE', headers:{ Authorization:`Bearer ${authToken}` } });
+}
+
+function fmtDate(dt) {
+  if (!dt) return '—';
+  return new Date(dt).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+function timeAgo(dt) {
+  const diff = Date.now() - new Date(dt).getTime();
+  const h = Math.floor(diff / 3600000);
+  if (h < 1) return 'Just now';
+  if (h < 24) return `${h}h ago`;
+  return `${Math.floor(h/24)}d ago`;
+}
+
+// ──────────────────────────────────────────────────────────
+//  NAVIGATION
+// ──────────────────────────────────────────────────────────
+const pageTitles = {
+  dashboard:  ['Dashboard', 'Overview of your FAQ knowledge base'],
+  questions:  ['Questions & Answers', 'Manage all Q&A pairs'],
+  pending:    ['Pending Queries', 'Review and resolve user-submitted queries'],
+  categories: ['Categories', 'Manage FAQ categories'],
+  analytics:  ['Analytics', 'Query statistics and insights'],
+};
+
+function switchSection(section, btn) {
+  currentSection = section;
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`tab-${section}`).classList.add('active');
+  if (btn) btn.classList.add('active');
+  const [title, sub] = pageTitles[section] || ['', ''];
+  document.getElementById('page-title').textContent = title;
+  document.getElementById('page-sub').textContent   = sub;
+}
+
+// ──────────────────────────────────────────────────────────
+//  DASHBOARD
+// ──────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const res  = await apiGet('/admin/stats');
+    const data = await res.json();
+
+    document.getElementById('s-cats').textContent    = String(data.total_categories).padStart(2,'0');
+    document.getElementById('s-qa').textContent      = String(data.total_qa_pairs).padStart(2,'0');
+    document.getElementById('s-pending').textContent = String(data.pending_queries).padStart(2,'0');
+    document.getElementById('s-today').textContent   = data.queries_today;
+    document.getElementById('pending-badge').textContent = data.pending_queries || '0';
+
+    const pct = data.queries_yesterday
+      ? Math.round(((data.queries_today - data.queries_yesterday) / data.queries_yesterday) * 100)
+      : 0;
+    document.getElementById('s-today-sub').innerHTML = `<span class="up">${pct >= 0 ? '↑' : '↓'} ${Math.abs(pct)}%</span> vs yesterday`;
+  } catch {}
+  loadDashCats();
+  loadDashPending();
+}
+
+async function loadDashCats() {
+  try {
+    const res  = await apiGet('/admin/categories');
+    const cats = await res.json();
+    const tagClasses = ['tag-blue','tag-orange','tag-green','tag-purple','tag-red','tag-blue','tag-green'];
+    document.getElementById('dash-cats').innerHTML = cats.slice(0,5).map((c,i) => `
+      <tr><td>${c.icon} ${c.name}</td>
+      <td><span class="category-tag ${tagClasses[i%tagClasses.length]}">${c.qa_count} Q&As</span></td>
+      <td><span class="status-badge"><span class="dot ${c.is_active?'green':'orange'}"></span> ${c.is_active?'Active':'Draft'}</span></td></tr>`).join('');
+  } catch {}
+}
+
+async function loadDashPending() {
+  try {
+    const res  = await apiGet('/admin/pending-queries?status=new&per_page=4');
+    const data = await res.json();
+    const colors = ['var(--blue)','var(--purple)','var(--accent)','var(--orange)'];
+    const bgs    = ['var(--blue-bg)','var(--purple-bg)','rgba(45,164,78,0.12)','var(--orange-bg)'];
+    if (!data.data?.length) {
+      document.getElementById('dash-pending').innerHTML = '<div class="empty-state"><p>No pending queries</p></div>';
+      return;
+    }
+    document.getElementById('dash-pending').innerHTML = data.data.map((q, i) => `
+      <div class="query-item">
+        <div class="query-avatar" style="background:${bgs[i%bgs.length]};color:${colors[i%colors.length]};">${q.student_name.split(' ').map(w=>w[0]).join('').substring(0,2)}</div>
+        <div class="query-body">
+          <div class="query-top"><span class="query-name">${q.student_name}</span><span class="query-time">${timeAgo(q.submitted_at)}</span></div>
+          <div class="query-text">${q.query_text}</div>
+          <div class="query-meta"><span class="priority-dot ${q.priority}"></span><span style="font-size:10px;color:var(--text-muted);">${q.category_hint||'General'} · ${q.priority} priority</span></div>
+        </div>
+      </div>`).join('');
+  } catch {}
+}
+
+// ──────────────────────────────────────────────────────────
+//  Q&A TABLE
+// ──────────────────────────────────────────────────────────
+let allQA = [];
+const tagMap = { 'Admissions':'tag-blue','Fee':'tag-orange','Courses':'tag-green','Batch':'tag-purple','Schedule':'tag-purple','Faculty':'tag-blue','Exams':'tag-purple','Facilities':'tag-green' };
+
+function catTag(name) {
+  const key = Object.keys(tagMap).find(k => name.includes(k));
+  return tagMap[key] || 'tag-blue';
+}
+
+async function loadQATable() {
+  try {
+    const res  = await apiGet('/admin/qa?per_page=50');
+    const data = await res.json();
+    allQA = data.data || [];
+    renderQATable(allQA);
+  } catch {
+    document.getElementById('qa-tbody').innerHTML = '<tr class="loading-row"><td colspan="7">Failed to load. Refresh to try again.</td></tr>';
+  }
+}
+
+function renderQATable(rows) {
+  if (!rows.length) {
+    document.getElementById('qa-tbody').innerHTML = '<tr class="loading-row"><td colspan="7">No Q&A pairs found.</td></tr>';
+    return;
+  }
+  document.getElementById('qa-tbody').innerHTML = rows.map((r,i) => `
+    <tr>
+      <td style="font-family:var(--mono);color:var(--text-muted);">${String(i+1).padStart(3,'0')}</td>
+      <td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.question}</td>
+      <td><span class="category-tag ${catTag(r.category_name)}">${r.category_name.split('&')[0].trim()}</span></td>
+      <td><span class="status-badge"><span class="dot ${r.status==='live'?'green':'orange'}"></span> ${r.status==='live'?'Live':'Draft'}</span></td>
+      <td style="font-family:var(--mono);">${r.view_count}</td>
+      <td style="font-family:var(--mono);font-size:11px;">${fmtDate(r.updated_at)}</td>
+      <td><div class="row-actions">
+        <button class="icon-btn edit" title="Edit" onclick="openEditModal(${r.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button class="icon-btn del" title="Delete" onclick="deleteQA(${r.id},this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function filterQATable() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  renderQATable(allQA.filter(r => r.question.toLowerCase().includes(q) || r.category_name.toLowerCase().includes(q)));
+}
+
+// ──────────────────────────────────────────────────────────
+//  CATEGORIES TABLE
+// ──────────────────────────────────────────────────────────
+async function loadCategoriesTable() {
+  try {
+    const res  = await apiGet('/admin/categories');
+    const cats = await res.json();
+    const tagClasses = ['tag-blue','tag-orange','tag-green','tag-purple','tag-red','tag-blue','tag-green'];
+    document.getElementById('cats-tbody').innerHTML = cats.map((c,i) => `
+      <tr>
+        <td style="font-family:var(--mono);color:var(--text-muted);">${String(i+1).padStart(2,'0')}</td>
+        <td>${c.icon} ${c.name}</td>
+        <td><span class="category-tag ${tagClasses[i%tagClasses.length]}">${c.qa_count} Q&As</span></td>
+        <td><span class="status-badge"><span class="dot ${c.is_active?'green':'orange'}"></span> ${c.is_active?'Active':'Inactive'}</span></td>
+        <td style="font-family:var(--mono);">${c.sort_order}</td>
+        <td><div class="row-actions">
+          <button class="icon-btn del" title="Deactivate" onclick="deleteCategory(${c.id},this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+        </div></td>
+      </tr>`).join('');
+  } catch {}
+}
+
+// ──────────────────────────────────────────────────────────
+//  PENDING QUERIES
+// ──────────────────────────────────────────────────────────
+async function loadPendingList() {
+  try {
+    const res  = await apiGet('/admin/pending-queries?status=new&per_page=20');
+    const data = await res.json();
+    const colors = ['var(--blue)','var(--purple)','var(--accent)','var(--orange)','var(--red)'];
+    const bgs    = ['var(--blue-bg)','var(--purple-bg)','rgba(45,164,78,0.12)','var(--orange-bg)','var(--red-bg)'];
+    const prioTag = p => p==='high'?'tag-red':p==='medium'?'tag-orange':'tag-green';
+
+    if (!data.data?.length) {
+      document.getElementById('pending-list').innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>No pending queries — all caught up!</div>';
+      return;
+    }
+
+    document.getElementById('pending-list').innerHTML = data.data.map((q, i) => `
+      <div class="query-detail-card" id="pq-${q.id}">
+        <div class="query-detail-top">
+          <div class="query-avatar" style="width:38px;height:38px;background:${bgs[i%bgs.length]};color:${colors[i%colors.length]};border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;">${q.student_name.split(' ').map(w=>w[0]).join('').substring(0,2)}</div>
+          <div class="query-detail-info">
+            <div class="query-detail-name">${q.student_name}</div>
+            <div class="query-detail-meta">
+              <span>${q.contact}</span>
+              ${q.category_hint ? `<span>📁 ${q.category_hint}</span>` : ''}
+              <span style="font-family:var(--mono);font-size:11px;">${fmtDate(q.submitted_at)} · ${timeAgo(q.submitted_at)}</span>
+            </div>
+          </div>
+          <span class="category-tag ${prioTag(q.priority)}" style="align-self:flex-start;">${q.priority.charAt(0).toUpperCase()+q.priority.slice(1)} Priority</span>
+        </div>
+        <div class="query-detail-q">"${q.query_text}"</div>
+        <div class="query-detail-actions">
+          <button class="btn btn-accent" onclick="openConvertModal(${q.id},'${escQ(q.query_text)}','${escQ(q.category_hint||'')}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Convert to Q&amp;A
+          </button>
+          <button class="btn btn-ghost" onclick="updatePendingStatus(${q.id},'responded')">Mark as Responded</button>
+          <button class="btn btn-danger" onclick="updatePendingStatus(${q.id},'dismissed')">Dismiss</button>
+        </div>
+      </div>`).join('');
+  } catch(e) {
+    document.getElementById('pending-list').innerHTML = '<div class="empty-state"><p>Failed to load pending queries.</p></div>';
+  }
+}
+
+function escQ(s) { return (s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+async function updatePendingStatus(id, status) {
+  try {
+    const res = await apiPatch(`/admin/pending-queries/${id}/status`, { status });
+    if (!res.ok) throw new Error();
+    const card = document.getElementById(`pq-${id}`);
+    if (card) { card.style.opacity='0.3'; card.style.pointerEvents='none'; }
+    showToast(`Query ${status}.`);
+    loadDashboard();
+  } catch { showToast('Failed to update status.','error'); }
+}
+
+// ──────────────────────────────────────────────────────────
+//  ANALYTICS
+// ──────────────────────────────────────────────────────────
+async function loadAnalytics() {
+  try {
+    const [statsRes, topRes, pendRes] = await Promise.all([
+      apiGet('/admin/stats'),
+      apiGet('/admin/analytics/top-questions?limit=5'),
+      apiGet('/admin/analytics/pending-summary'),
+    ]);
+    const stats = await statsRes.json();
+    const top   = await topRes.json();
+    const pend  = await pendRes.json();
+
+    document.getElementById('an-month').textContent = stats.queries_this_month || '0';
+
+    const pendTotal = pend.reduce((s,r)=>s+r.count,0);
+    const converted = (pend.find(r=>r.status==='converted')||{}).count || 0;
+    document.getElementById('an-pending').textContent   = pendTotal;
+    document.getElementById('an-converted').textContent = converted;
+    document.getElementById('an-topq').textContent      = top[0]?.view_count || '0';
+
+    // Top categories bar
+    const barColors = ['var(--blue)','var(--orange)','var(--accent)','var(--purple)','var(--red)'];
+    const topCats   = stats.top_categories || [];
+    const maxViews  = topCats[0]?.views || 1;
+    document.getElementById('analytics-bars').innerHTML = topCats.map((c,i) => `
+      <div class="bar-row">
+        <div class="bar-label"><span>${c.name}</span><span>${c.views}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(c.views/maxViews*100)}%;background:${barColors[i%barColors.length]};"></div></div>
+      </div>`).join('') || '<div style="color:var(--text-muted);font-size:13px;">No data yet.</div>';
+  } catch {}
+}
+
+// ──────────────────────────────────────────────────────────
+//  MODAL — Q&A
+// ──────────────────────────────────────────────────────────
+async function loadCategoryOptions(selected) {
+  try {
+    const res  = await apiGet('/admin/categories');
+    const cats = await res.json();
+    const sel  = document.getElementById('qa-category');
+    sel.innerHTML = '<option value="">Select category</option>';
+    cats.forEach(c => {
+      const o = document.createElement('option');
+      o.value       = c.id;
+      o.textContent = `${c.icon} ${c.name}`;
+      if (selected && c.id == selected) o.selected = true;
+      sel.appendChild(o);
+    });
+  } catch {}
+}
+
+function openAddModal() {
+  document.getElementById('qa-edit-id').value = '';
+  document.getElementById('qa-modal-title').textContent = 'Add New Q&A Pair';
+  document.getElementById('qa-question').value = '';
+  document.getElementById('qa-answer').value   = '';
+  document.getElementById('qa-tags').value     = '';
+  document.getElementById('qa-status').value   = 'live';
+  document.getElementById('qa-modal-error').classList.remove('show');
+  loadCategoryOptions();
+  openModal('qa-modal');
+}
+
+async function openEditModal(id) {
+  try {
+    const res  = await apiGet(`/admin/qa/${id}`);
+    const data = await res.json();
+    document.getElementById('qa-edit-id').value       = id;
+    document.getElementById('qa-modal-title').textContent = 'Edit Q&A Pair';
+    document.getElementById('qa-question').value      = data.question;
+    document.getElementById('qa-answer').value        = data.answer;
+    document.getElementById('qa-tags').value          = data.tags || '';
+    document.getElementById('qa-status').value        = data.status;
+    document.getElementById('qa-modal-error').classList.remove('show');
+    await loadCategoryOptions(data.category_id);
+    openModal('qa-modal');
+  } catch { showToast('Could not load Q&A data.','error'); }
+}
+
+async function saveQA(forcedStatus) {
+  const editId   = document.getElementById('qa-edit-id').value;
+  const catId    = document.getElementById('qa-category').value;
+  const question = document.getElementById('qa-question').value.trim();
+  const answer   = document.getElementById('qa-answer').value.trim();
+  const tags     = document.getElementById('qa-tags').value.trim();
+  const status   = forcedStatus || document.getElementById('qa-status').value;
+  const errEl    = document.getElementById('qa-modal-error');
+
+  if (!catId || !question || !answer) {
+    errEl.textContent = 'Category, question, and answer are all required.';
+    errEl.classList.add('show');
+    return;
+  }
+  errEl.classList.remove('show');
+
+  const body = { category_id: Number(catId), question, answer, tags, status };
+  try {
+    const res = editId
+      ? await apiPut(`/admin/qa/${editId}`, body)
+      : await apiPost('/admin/qa', body);
+    if (!res.ok) { const d=await res.json(); throw new Error(d.error); }
+    closeModal('qa-modal');
+    showToast(`Q&A ${editId ? 'updated' : 'created'} successfully!`);
+    loadQATable();
+    loadDashboard();
+  } catch (e) {
+    errEl.textContent = e.message || 'Save failed.';
+    errEl.classList.add('show');
+  }
+}
+
+async function deleteQA(id, btn) {
+  if (!confirm('Delete this Q&A pair? This cannot be undone.')) return;
+  btn.disabled = true;
+  try {
+    await apiDelete(`/admin/qa/${id}`);
+    showToast('Q&A deleted.');
+    loadQATable();
+    loadDashboard();
+  } catch { showToast('Delete failed.','error'); btn.disabled=false; }
+}
+
+// ──────────────────────────────────────────────────────────
+//  MODAL — CATEGORY
+// ──────────────────────────────────────────────────────────
+function openAddCatModal() { openModal('cat-modal'); }
+
+async function saveCategory() {
+  const name  = document.getElementById('cat-name').value.trim();
+  const slug  = document.getElementById('cat-slug').value.trim().toLowerCase();
+  const icon  = document.getElementById('cat-icon').value.trim() || '📋';
+  const order = Number(document.getElementById('cat-order').value) || 0;
+  const errEl = document.getElementById('cat-modal-error');
+
+  if (!name || !slug) { errEl.textContent='Name and slug required.'; errEl.classList.add('show'); return; }
+  try {
+    const res = await apiPost('/admin/categories', { name, slug, icon, sort_order:order });
+    if (!res.ok) { const d=await res.json(); throw new Error(d.error); }
+    closeModal('cat-modal');
+    showToast('Category created!');
+    loadCategoriesTable();
+    loadDashboard();
+    loadCategoryOptions();
+  } catch (e) { errEl.textContent=e.message; errEl.classList.add('show'); }
+}
+
+async function deleteCategory(id, btn) {
+  if (!confirm('Deactivate this category? Its Q&As will be hidden.')) return;
+  btn.disabled = true;
+  try {
+    await apiDelete(`/admin/categories/${id}`);
+    showToast('Category deactivated.');
+    loadCategoriesTable();
+  } catch { showToast('Failed.','error'); btn.disabled=false; }
+}
+
+// ──────────────────────────────────────────────────────────
+//  CONVERT PENDING → Q&A
+// ──────────────────────────────────────────────────────────
+let pendingConvertId = null;
+function openConvertModal(id, queryText, hint) {
+  pendingConvertId = id;
+  document.getElementById('qa-edit-id').value       = '';
+  document.getElementById('qa-modal-title').textContent = 'Convert to Q&A Pair';
+  document.getElementById('qa-question').value      = queryText;
+  document.getElementById('qa-answer').value        = '';
+  document.getElementById('qa-tags').value          = hint;
+  document.getElementById('qa-status').value        = 'live';
+  document.getElementById('qa-modal-error').classList.remove('show');
+  loadCategoryOptions();
+
+  // Override publish button temporarily
+  const publishBtn = document.querySelector('#qa-modal .modal-footer .btn-accent');
+  publishBtn.onclick = () => convertPendingToQA();
+  openModal('qa-modal');
+}
+
+async function convertPendingToQA() {
+  const catId    = document.getElementById('qa-category').value;
+  const question = document.getElementById('qa-question').value.trim();
+  const answer   = document.getElementById('qa-answer').value.trim();
+  const tags     = document.getElementById('qa-tags').value.trim();
+  const errEl    = document.getElementById('qa-modal-error');
+
+  if (!catId || !question || !answer) {
+    errEl.textContent='Category, question, and answer required.'; errEl.classList.add('show'); return;
+  }
+  try {
+    const res = await apiPost(`/admin/pending-queries/${pendingConvertId}/convert`, {
+      category_id: Number(catId), question, answer, tags, status:'live'
+    });
+    if (!res.ok) { const d=await res.json(); throw new Error(d.error); }
+    closeModal('qa-modal');
+    showToast('Query converted to live Q&A!');
+    loadPendingList();
+    loadQATable();
+    loadDashboard();
+    // Reset publish button
+    document.querySelector('#qa-modal .modal-footer .btn-accent').onclick = () => saveQA('live');
+  } catch (e) { errEl.textContent=e.message; errEl.classList.add('show'); }
+}
+
+// ──────────────────────────────────────────────────────────
+//  MODAL HELPERS
+// ──────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOutside(e, id) { if(e.target===document.getElementById(id)) closeModal(id); }
+
+// ──────────────────────────────────────────────────────────
+//  TOAST
+// ──────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type='success') {
+  const t = document.getElementById('admin-toast');
+  document.getElementById('admin-toast-msg').textContent = msg;
+  t.className = `toast-admin show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'),3200);
+}
+</script>
+</body>
+</html>
